@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "./api/tasks";
+import "./App.css";
+
 
 function App() {
 
@@ -10,7 +12,6 @@ function App() {
 
 
   // загрузка задач
-
   const loadTasks = async () => {
 
     const response = await api.get("/tasks");
@@ -29,8 +30,10 @@ function App() {
 
 
   // создание задачи
-
   const createTask = async () => {
+
+
+    if (!title) return;
 
 
     await api.post("/tasks", {
@@ -51,11 +54,10 @@ function App() {
 
 
   // изменение статуса
+  const changeStatus = async (id, status) => {
 
-  const updateStatus = async (id,status)=>{
 
-
-    await api.put(`/tasks/${id}`,{
+    await api.put(`/tasks/${id}`, {
 
       status
 
@@ -69,12 +71,10 @@ function App() {
 
 
   // удаление
-
   const deleteTask = async(id)=>{
 
 
     await api.delete(`/tasks/${id}`);
-
 
     loadTasks();
 
@@ -83,203 +83,206 @@ function App() {
 
 
 
-return (
+  return (
 
-<div style={{padding:40}}>
+    <div className="page">
 
 
-<h1>
-AI Task Manager
-</h1>
+      <div className="container">
 
 
+        <h1>
+          AI Task Manager
+        </h1>
 
-<h2>
-Создать задачу
-</h2>
 
+        <p className="subtitle">
+          Управление задачами
+        </p>
 
 
-<input
 
-placeholder="Название"
+        <div className="form">
 
-value={title}
 
-onChange={
-e=>setTitle(e.target.value)
-}
+          <input
 
-/>
+          placeholder="Название задачи"
 
+          value={title}
 
+          onChange={
+            e=>setTitle(e.target.value)
+          }
 
-<br/><br/>
+          />
 
 
 
-<textarea
+          <input
 
-placeholder="Описание"
+          placeholder="Описание"
 
-value={description}
+          value={description}
 
-onChange={
-e=>setDescription(e.target.value)
-}
+          onChange={
+            e=>setDescription(e.target.value)
+          }
 
-/>
+          />
 
 
+          <button onClick={createTask}>
 
-<br/><br/>
+            Добавить задачу
 
+          </button>
 
 
-<button onClick={createTask}>
 
-Добавить
+        </div>
 
-</button>
 
 
 
 
-<hr/>
+        <table>
 
 
+          <thead>
 
+            <tr>
 
+              <th>ID</th>
 
-<table border="1" cellPadding="10">
+              <th>Название</th>
 
+              <th>Описание</th>
 
-<thead>
+              <th>Статус</th>
 
-<tr>
+              <th>Действие</th>
 
-<th>ID</th>
+            </tr>
 
-<th>Название</th>
 
-<th>Описание</th>
+          </thead>
 
-<th>Статус</th>
 
-<th>Действие</th>
 
-</tr>
+          <tbody>
 
 
-</thead>
+          {
+            tasks.map(task=>(
 
 
+              <tr key={task.id}>
 
-<tbody>
 
+                <td>
+                  {task.id}
+                </td>
 
-{
-tasks.map(task=>(
 
+                <td>
+                  {task.title}
+                </td>
 
-<tr key={task.id}>
 
+                <td>
+                  {task.description}
+                </td>
 
-<td>
-{task.id}
-</td>
 
+                <td>
 
-<td>
-{task.title}
-</td>
 
+                  <select
 
-<td>
-{task.description}
-</td>
 
+                  value={task.status}
 
 
-<td>
+                  onChange={
+                    e=>
+                    changeStatus(
+                      task.id,
+                      e.target.value
+                    )
+                  }
 
 
-<select
+                  >
 
-value={task.status}
 
-onChange={
-e=>
-updateStatus(
-task.id,
-e.target.value
-)
-}
+                    <option value="new">
+                      new
+                    </option>
 
->
 
+                    <option value="in_progress">
+                      in progress
+                    </option>
 
-<option value="new">
-new
-</option>
 
+                    <option value="done">
+                      done
+                    </option>
 
-<option value="in_progress">
-in_progress
-</option>
 
+                  </select>
 
-<option value="done">
-done
-</option>
 
+                </td>
 
-</select>
 
 
-</td>
+                <td>
 
 
+                  <button
 
+                  className="delete"
 
-<td>
+                  onClick={
+                    ()=>deleteTask(task.id)
+                  }
 
+                  >
 
-<button
+                    Удалить
 
-onClick={
-()=>deleteTask(task.id)
-}
+                  </button>
 
->
 
-Удалить
+                </td>
 
-</button>
 
+              </tr>
 
-</td>
 
+            ))
 
-</tr>
+          }
 
 
-))
+          </tbody>
 
-}
 
 
-</tbody>
+        </table>
 
 
 
-</table>
+      </div>
 
 
 
-</div>
+    </div>
 
-);
+
+  );
 
 
 }

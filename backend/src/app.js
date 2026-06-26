@@ -5,16 +5,34 @@ const taskRoutes = require("./routes/tasks");
 
 const app = express();
 
-// чтобы можно было читать JSON
-app.use(express.json());
 
-// чтобы React мог обращаться к backend
+// Логирование HTTP запросов
+app.use((req, res, next) => {
+
+    const time = new Date().toLocaleString();
+
+    console.log(
+        `[${time}] Обработка запроса: ${req.method} ${req.url}`
+    );
+
+    next();
+
+});
+
+
 app.use(cors());
 
-// подключаем маршруты
+app.use(express.json());
+
+
 app.use("/tasks", taskRoutes);
 
-// запускаем сервер
+
+
 app.listen(5000, () => {
-  console.log("Server running on http://localhost:5000");
+
+    console.log(
+        "Server running on http://localhost:5000"
+    );
+
 });
